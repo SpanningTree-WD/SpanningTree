@@ -22,11 +22,11 @@ interface DetailProps<T> {
   assetViews?: AssetView[]
 }
 
-function ArticleAssetList({ assets = [], excluded = [] }: { assets?: AssetView[]; excluded?: (string | undefined)[] }) {
+function ArticleAssetList({ assets = [], excluded = [], presentBase }: { assets?: AssetView[]; excluded?: (string | undefined)[]; presentBase?: string }) {
   const t = useT()
   const visible = assets.filter(asset => !asset.url || !excluded.includes(asset.url))
   if (!visible.length) return null
-  return <section className="article-asset-list"><h2>{t('첨부 파일')}</h2>{visible.map(asset => <div key={asset.id}><div className="markdown-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(assetMarkup(asset, t), { ALLOWED_URI_REGEXP: safeContentUris }) }} />{asset.mediaType.startsWith('image/') && (asset.url ? <a href={asset.url} target="_blank" rel="noopener noreferrer">{asset.fileName}</a> : <span>{asset.fileName}</span>)}</div>)}</section>
+  return <section className="article-asset-list"><h2>{t('첨부 파일')}</h2>{visible.map(asset => <div key={asset.id}><div className="markdown-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(assetMarkup(asset, t, presentBase), { ALLOWED_URI_REGEXP: safeContentUris }) }} />{asset.mediaType.startsWith('image/') && (asset.url ? <a href={asset.url} target="_blank" rel="noopener noreferrer">{asset.fileName}</a> : <span>{asset.fileName}</span>)}</div>)}</section>
 }
 
 // Public pages and editor previews share markup and sizing. Preview object URLs
@@ -47,7 +47,7 @@ export function ActivityDetail({ record: r, children, pendingFiles = [], assetVi
         {!!(r.participantIds?.length || r.participants?.length) && <p>{t('참여자')}: <PersonLinks ids={r.participantIds} legacy={r.participants} /></p>}
       </header>
       <div className="reading-body">
-        <MarkdownRenderer content={r.description} assets={assetViews ?? r.assets} diagrams={r.diagrams} />
+        <MarkdownRenderer content={r.description} assets={assetViews ?? r.assets} diagrams={r.diagrams} presentBase={`/present/activities/${r.slug}`} />
       </div>
       {gallery.length > 0 && <section className="gallery">
         <h2>{t("Gallery")}</h2>
@@ -59,7 +59,7 @@ export function ActivityDetail({ record: r, children, pendingFiles = [], assetVi
         ))}
       </section>}
       <AttachmentList files={r.attachments ?? []} pendingFiles={pendingFiles} />
-      <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, ...(r.attachments ?? []).map(file => file.url)]} />
+      <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, ...(r.attachments ?? []).map(file => file.url)]} presentBase={`/present/activities/${r.slug}`} />
       {children}
     </article>
   )
@@ -80,10 +80,10 @@ export function MathematicsDetail({ record: r, children, pendingFiles = [], asse
         {summary && <MarkdownRenderer className="detail-summary" content={summary} references={r.references} />}
       </header>
       <div className="reading-body">
-        <MarkdownRenderer content={r.content} assets={assetViews ?? r.assets} diagrams={r.diagrams} references={r.references} />
+        <MarkdownRenderer content={r.content} assets={assetViews ?? r.assets} diagrams={r.diagrams} references={r.references} presentBase={`/present/mathematics/${r.slug}`} />
         <ReferenceList references={r.references} />
         <AttachmentList files={r.attachments} pendingFiles={pendingFiles} />
-        <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, ...r.attachments.map(file => file.url)]} />
+        <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, ...r.attachments.map(file => file.url)]} presentBase={`/present/mathematics/${r.slug}`} />
       </div>
       {children}
     </article>
@@ -105,7 +105,7 @@ export function PublicationDetail({ record: r, children, pendingFiles = [], asse
       <div className="publication-detail-grid publication-detail-no-cover">
         <div>
           <h2>{t("About this publication")}</h2>
-          <MarkdownRenderer content={r.description} assets={assetViews ?? r.assets} diagrams={r.diagrams} />
+          <MarkdownRenderer content={r.description} assets={assetViews ?? r.assets} diagrams={r.diagrams} presentBase={`/present/publications/${r.slug}`} />
           <dl className="metadata-list">
             <div>
               <dt>{t("Editors")}</dt>
@@ -117,7 +117,7 @@ export function PublicationDetail({ record: r, children, pendingFiles = [], asse
             </div>
           </dl>
           <AttachmentList files={pendingFiles.length ? [] : r.pdf ? [r.pdf] : []} pendingFiles={pendingFiles} />
-          <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, r.pdf?.url]} />
+          <ArticleAssetList assets={assetViews ?? r.assets} excluded={[r.coverImage.url, r.pdf?.url]} presentBase={`/present/publications/${r.slug}`} />
         </div>
       </div>
       {children}

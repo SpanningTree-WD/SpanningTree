@@ -17,3 +17,6 @@ authoring-backup-*.json
 .dev.vars.*
 public/vendor/diagrams/
 .diagram-test/
+
+# Local PPTX test decks (never commit)
+.presenter-samples/

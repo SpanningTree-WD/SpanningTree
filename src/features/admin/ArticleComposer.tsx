@@ -1,6 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../../i18n/LanguageProvider'
-import { assetToken, type ArticleAsset, type DiagramBlock, type ReferenceEntry } from '../../models/authoring'
+import { assetToken, isSlideDeck, PPTX_TYPE, type ArticleAsset, type DiagramBlock, type ReferenceEntry } from '../../models/authoring'
 import type { BodyUploads } from './useBodyUploads'
 import type { MediaReference } from '../../models/common'
 import { contentImageSource } from '../../components/content/contentImageSource'
@@ -12,6 +12,11 @@ import { DiagramEditor } from './DiagramEditor'
 import { ComposerDialog } from './ComposerDialog'
 import { diagramExamples, diagramFence } from '../../models/diagramSource'
 import './ArticleComposer.css'
+
+// the slide engine loads only when a deck's presenter settings are opened
+const PresenterSettings = lazy(() => import('../presenter/ui/PresenterSettings'))
+const FILE_ACCEPT = 'application/pdf,.pptx,' + PPTX_TYPE
+const acceptFor = (asset?: { mediaType: string }) => asset?.mediaType.startsWith('image/') ? 'image/jpeg,image/png,image/webp' : asset && isSlideDeck(asset) ? '.pptx,' + PPTX_TYPE : 'application/pdf'
 
 export function ArticleComposer({ value, label = '본문', assets = [], diagrams = [], references, uploads, scope, disabled, onChange, onAssets, onDiagrams, onReferences, coverSettings, coverImage, onCover, onClearCover }: {
   value: string; label?: string; assets?: ArticleAsset[]; diagrams?: DiagramBlock[]; references?: ReferenceEntry[]
@@ -75,8 +80,8 @@ export function ArticleComposer({ value, label = '본문', assets = [], diagrams
       <button type="button" disabled={disabled} onClick={() => handle.current?.insert(diagramFence({ language: 'asymptote', source: diagramExamples.asymptote }), true)}>{t('Asymptote 코드')}</button>
     </div>
     <input hidden ref={pictureInput} aria-label={t('사진 선택')} type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={event => { add([...event.target.files ?? []], true); event.target.value = '' }} />
-    <input hidden ref={fileInput} aria-label={t('파일 선택')} type="file" multiple accept="application/pdf" onChange={event => { add([...event.target.files ?? []], true); event.target.value = '' }} />
-    <input hidden ref={replaceInput} aria-label={t('교체 파일 선택')} type="file" accept={replacement.current?.mediaType.startsWith('image/') ? 'image/jpeg,image/png,image/webp' : 'application/pdf'} onChange={event => {
+    <input hidden ref={fileInput} aria-label={t('파일 선택')} type="file" multiple accept={FILE_ACCEPT} onChange={event => { add([...event.target.files ?? []], true); event.target.value = '' }} />
+    <input hidden ref={replaceInput} aria-label={t('교체 파일 선택')} type="file" accept={acceptFor(replacement.current)} onChange={event => {
       const file = event.target.files?.[0]
       if (file && replacement.current) uploads.enqueue([file], replacement.current)
       event.target.value = ''
@@ -107,29 +112,33 @@ export function ArticleComposer({ value, label = '본문', assets = [], diagrams
           <label className="admin-field"><span>{t('정렬')}</span><select aria-label={t('정렬')} value={editing.align ?? 'center'} onChange={event => update({ align: event.target.value as ArticleAsset['align'] })}><option value="left">{t('왼쪽')}</option><option value="center">{t('가운데')}</option><option value="right">{t('오른쪽')}</option></select></label>
         </div>{onCover && <button type="button" onClick={() => onCover(editing)}>{t('대표 이미지로 사용')}</button>}
       </>}
+      {isSlideDeck(editing) && <Suspense fallback={<p role="status">{t('슬라이드 준비 중')}</p>}>
+        <PresenterSettings source={editing.url} value={editing.presenter} onChange={presenter => update({ presenter })} />
+      </Suspense>}
     </section>}
     </ComposerDialog>}
     <details className="composer-attachments" aria-label={t('이 글의 첨부 파일')} open={attachmentsOpen || !!uploads.error || views.some(asset => asset.state && asset.state !== 'ready')}
       onToggle={event => setAttachmentsOpen(event.currentTarget.open)}>
       <summary>{t('이 글의 사진·파일')} ({views.length})</summary>
       <p className="field-help">{t('위의 사진 삽입·파일 첨부 버튼을 이용하세요. 본문에서 제거한 파일도 이 목록에서 다시 사용할 수 있습니다.')}</p>
-      <p className="field-help">{t('JPEG·PNG·WebP: 8MB / PDF: 20MB. 여러 파일을 함께 선택할 수 있습니다.')}</p>
+      <p className="field-help">{t('JPEG·PNG·WebP: 8MB / PDF: 20MB / PowerPoint(.pptx): 50MB. 여러 파일을 함께 선택할 수 있습니다.')}</p>
       <p className="field-help">{t('파일은 선택 즉시 전송됩니다. 링크를 아는 사람은 파일을 열 수 있습니다. 글 저장은 별도로 진행해 주세요.')}</p>
       {uploads.error && <div role="alert"><p>{t('일부 파일의 형식 또는 용량을 확인해 주세요.')}</p><pre>{uploads.error}</pre></div>}
       {views.map(asset => <div className="composer-attachment" key={asset.id}>
-        {asset.mediaType.startsWith('image/') && (asset.previewUrl || asset.url) ? <img src={asset.previewUrl || asset.url} alt="" className="attachment-thumb" /> : <span className="attachment-icon" aria-hidden="true">PDF</span>}
-        <div className="attachment-info"><strong>{asset.fileName}</strong><small>{asset.mediaType.split('/')[1].toUpperCase()}{asset.size ? ' · ' + fileSizeLabel(asset.size) : ''}</small>
+        {asset.mediaType.startsWith('image/') && (asset.previewUrl || asset.url) ? <img src={asset.previewUrl || asset.url} alt="" className="attachment-thumb" /> : <span className="attachment-icon" aria-hidden="true">{isSlideDeck(asset) ? 'PPT' : 'PDF'}</span>}
+        <div className="attachment-info"><strong>{asset.fileName}</strong><small>{isSlideDeck(asset) ? 'PPTX' : asset.mediaType.split('/')[1].toUpperCase()}{asset.size ? ' · ' + fileSizeLabel(asset.size) : ''}</small>
           <p role="status">{t(asset.state === 'failed' ? '첨부 실패' : asset.state === 'queued' ? '업로드 대기' : asset.state === 'uploading' ? '업로드 중' : asset.state === 'processing' ? '파일 준비 중' : '첨부 완료')}{asset.percent !== undefined && ' · ' + asset.percent + '%'}</p>
           {['uploading', 'processing', 'queued'].includes(asset.state ?? '') && <progress aria-label={asset.fileName + ' ' + t('업로드 진행률')} max={100} value={asset.state === 'uploading' ? asset.percent ?? 0 : undefined} />}
           {asset.error && <p className="field-error">{t(asset.error)}</p>}
         </div>
         <div className="attachment-actions">
-          {(asset.url || asset.previewUrl) && <button type="button" onClick={() => setPreview(asset.id)}>{t('미리보기')}</button>}
+          {(asset.url || asset.previewUrl) && !isSlideDeck(asset) && <button type="button" onClick={() => setPreview(asset.id)}>{t('미리보기')}</button>}
           <button type="button" onClick={() => handle.current?.insert(assetToken(asset.id), true)}>{t('본문에 삽입')}</button>
           {asset.state === 'failed' && <button type="button" onClick={() => uploads.retry(asset.id)}>{t('재시도')}</button>}
           {(!asset.state || asset.state === 'ready') && <>
             {asset.mediaType.startsWith('image/') && <button type="button" onClick={() => setSelected(asset.id)}>{t('설정')}</button>}
-            <button type="button" onClick={() => { replacement.current = assets.find(item => item.id === asset.id); if (replacement.current) { replaceInput.current!.accept = asset.mediaType.startsWith('image/') ? 'image/jpeg,image/png,image/webp' : 'application/pdf'; replaceInput.current?.click() } }}>{t('교체')}</button>
+            {isSlideDeck(asset) && <button type="button" onClick={() => setSelected(asset.id)}>{t('발표 설정')}</button>}
+            <button type="button" onClick={() => { replacement.current = assets.find(item => item.id === asset.id); if (replacement.current) { replaceInput.current!.accept = acceptFor(asset); replaceInput.current?.click() } }}>{t('교체')}</button>
           </>}
           <button type="button" onClick={() => remove(asset.id)}>{t('첨부 삭제')}</button>
         </div>

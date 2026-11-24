@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
-import { type AssetView, type DiagramBlock, type ReferenceEntry } from '../../models/authoring'
+import { PPTX_TYPE, type AssetView, type DiagramBlock, type ReferenceEntry } from '../../models/authoring'
 import { fileSizeLabel, isUploadUrl } from '../../services/uploads/uploadTypes'
 import { diagramFromFence } from '../../models/diagramSource'
 
@@ -9,10 +9,12 @@ export interface RenderOptions {
   diagrams?: DiagramBlock[]
   references?: ReferenceEntry[]
   t?: (text: string) => string
+  /** base path of the slide presenter for this record, e.g. `/present/mathematics/slug` */
+  presentBase?: string
 }
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 export const safeContentUris = /^(?:(?:https?|mailto|tel|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i
-export function assetMarkup(asset: AssetView | undefined, t: (text: string) => string = text => text) {
+export function assetMarkup(asset: AssetView | undefined, t: (text: string) => string = text => text, presentBase?: string) {
   if (!asset) return '<aside class="asset-error" role="status">' + escapeHtml(t('첨부 파일을 찾을 수 없습니다.')) + '</aside>'
   const image = asset.mediaType.startsWith('image/')
   const source = asset.previewUrl?.startsWith('blob:') ? asset.previewUrl : isUploadUrl(asset.url) ? asset.url : undefined
@@ -21,6 +23,14 @@ export function assetMarkup(asset: AssetView | undefined, t: (text: string) => s
   const width = Math.min(100, Math.max(10, asset.width ?? 100))
   const align = ['left', 'right'].includes(asset.align ?? '') ? asset.align : 'center'
   if (image) return '<figure class="body-image align-' + align + '" style="width:' + width + '%" data-asset-id="' + escapeHtml(asset.id) + '">' + (source ? '<img src="' + escapeHtml(source) + '" alt="' + escapeHtml(asset.alt ?? asset.fileName) + '" loading="lazy">' : '<span class="asset-placeholder">▧</span>') + state + (asset.caption ? '<figcaption>' + escapeHtml(asset.caption) + '</figcaption>' : '') + '</figure>'
+  if (asset.mediaType === PPTX_TYPE) {
+    // a slide deck opens in the full-screen presenter; the file itself stays downloadable
+    const present = presentBase && isUploadUrl(asset.url) && /^[a-zA-Z0-9_-]+$/.test(asset.id) ? presentBase + '/' + asset.id : undefined
+    return '<div class="body-file body-slides" data-asset-id="' + escapeHtml(asset.id) + '"><span aria-hidden="true">PPT</span><div>' +
+      (present ? '<a class="present-link" href="' + escapeHtml(present) + '">' + escapeHtml(t('발표 보기')) + '</a>' : '') +
+      (source ? '<a href="' + escapeHtml(source) + '" download="' + escapeHtml(asset.fileName) + '">' + escapeHtml(asset.fileName) + '</a>' : escapeHtml(asset.fileName)) +
+      '<small>PowerPoint' + (asset.size ? ' · ' + fileSizeLabel(asset.size) : '') + '</small>' + state + '</div></div>'
+  }
   return '<div class="body-file" data-asset-id="' + escapeHtml(asset.id) + '"><span aria-hidden="true">PDF</span><div>' + (source ? '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer" download>' + escapeHtml(asset.fileName) + '</a>' : escapeHtml(asset.fileName)) + '<small>PDF' + (asset.size ? ' · ' + fileSizeLabel(asset.size) : '') + '</small>' + state + '</div></div>'
 }
 function browserDiagramMarkup(diagram: DiagramBlock, t: (text: string) => string) {
@@ -76,7 +86,7 @@ export function articleMarkup(markdown: string, options: RenderOptions, math: (e
         if (match) return { type: 'articleBlock', raw: match[0], kind: match[1], id: match[2] }
       },
       renderer(token) {
-        if (token.kind === 'asset') return assetMarkup(options.assets?.find(asset => asset.id === token.id), t)
+        if (token.kind === 'asset') return assetMarkup(options.assets?.find(asset => asset.id === token.id), t, options.presentBase)
         const diagram = options.diagrams?.find(item => item.id === token.id)
         if (diagram?.renderer === 'browser-v1') return browserDiagramMarkup(diagram, t)
         if (!diagram?.url || !isUploadUrl(diagram.url)) return '<aside class="asset-error">' + escapeHtml(t('도형을 렌더링해 주세요.')) + '</aside>'

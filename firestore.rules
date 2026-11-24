@@ -142,10 +142,11 @@ service cloud.firestore {
         && contentCollection(data.collection) && text(data.recordId, 128) && data.recordId.matches('[a-zA-Z0-9_-]+')
         && (exists(/databases/$(database)/documents/$(data.collection)/$(data.recordId)) || uploadSession(uid, data.collection, data.recordId))
         && text(data.fileName, 120) && data.fileName.size() > 0
-        && data.mediaType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-        && data.size is int && data.size > 0 && data.size <= (data.mediaType == 'application/pdf' ? 20971520 : 8388608)
+        && data.mediaType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.presentationml.presentation']
+        && data.size is int && data.size > 0
+        && data.size <= (data.mediaType == 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ? 52428800 : data.mediaType == 'application/pdf' ? 20971520 : 8388608)
         && data.sha256 is string && data.sha256.matches('[a-f0-9]{64}')
-        && data.chunkCount is int && data.chunkCount >= 1 && data.chunkCount <= 40
+        && data.chunkCount is int && data.chunkCount >= 1 && data.chunkCount <= 100
         && (data.chunkCount - 1) * 524288 < data.size && data.size <= data.chunkCount * 524288
         && data.state == 'uploading' && data.publicConsent == true
         && data.createdAt == request.time && data.updatedAt == request.time;

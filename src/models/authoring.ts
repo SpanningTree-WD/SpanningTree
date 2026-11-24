@@ -1,15 +1,23 @@
 import type { Attachment, MediaReference } from './common'
+import { sanitizePresenterConfig, type PresenterConfig } from '../features/presenter/config'
+
+export const PPTX_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+export type AssetMediaType = 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf' | typeof PPTX_TYPE
+export const ASSET_MEDIA_TYPES: AssetMediaType[] = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', PPTX_TYPE]
+export const isSlideDeck = (asset: { mediaType: string }) => asset.mediaType === PPTX_TYPE
 
 export interface ArticleAsset {
   id: string
   fileName: string
-  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf'
+  mediaType: AssetMediaType
   size: number
   url: string
   alt?: string
   caption?: string
   width?: number
   align?: 'left' | 'center' | 'right'
+  /** PowerPoint attachments: link and nudge settings for the slide presenter */
+  presenter?: PresenterConfig
 }
 export interface ReferenceEntry {
   id: string
@@ -82,9 +90,11 @@ export function validateAuthoring(input: AuthoringFields & { content?: string; d
     if (list.length > 100 || list.some(item => !safeId(item.id)) || new Set(list.map(item => item.id)).size !== list.length)
       throw new Error('첨부·참고문헌·도형 항목을 확인해 주세요. 각각 최대 100개까지 사용할 수 있습니다.')
   }
-  if (assets.some(asset => !/^\/uploads\/[a-f0-9]{64}\.(jpg|png|webp|pdf)$/.test(asset.url) ||
-    !['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(asset.mediaType) ||
-    !Number.isFinite(asset.size) || asset.size < 0 || asset.size > 20971520 ||
+  if (assets.some(asset => !/^\/uploads\/[a-f0-9]{64}\.(jpg|png|webp|pdf|pptx)$/.test(asset.url) ||
+    !ASSET_MEDIA_TYPES.includes(asset.mediaType) ||
+    (asset.url.endsWith('.pptx') !== isSlideDeck(asset)) ||
+    !Number.isFinite(asset.size) || asset.size < 0 || asset.size > (isSlideDeck(asset) ? 52428800 : 20971520) ||
+    (asset.presenter !== undefined && (!isSlideDeck(asset) || JSON.stringify(sanitizePresenterConfig(asset.presenter)) !== JSON.stringify(asset.presenter))) ||
     (asset.width !== undefined && (!Number.isFinite(asset.width) || asset.width < 10 || asset.width > 100)) ||
     (asset.align !== undefined && !['left', 'center', 'right'].includes(asset.align))))
     throw new Error('첨부 파일 정보가 올바르지 않습니다.')

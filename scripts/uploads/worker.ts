@@ -144,6 +144,7 @@ async function processQueue() {
         'image/png': 'png',
         'image/webp': 'webp',
         'application/pdf': 'pdf',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
       }[request.mediaType]
       const item = {
         uid: snapshot.id,

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Presenter dev harness</title>
+  </head>
+  <body>
+    <!--
+      Development-only page for checking the PPTX renderer against real decks.
+      Put decks in .presenter-samples/ (git-ignored) and open /presenter-dev.html?deck=name
+      while `npm run dev` is running. It is not part of the production build.
+    -->
+    <div id="root"></div>
+    <script type="module" src="/src/features/presenter/dev/harness.ts"></script>
+  </body>
+</html>

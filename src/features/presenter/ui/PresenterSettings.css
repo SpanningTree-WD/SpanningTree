@@ -1,0 +1,19 @@
+.presenter-settings { display: grid; gap: 12px; }
+.nudge-picker { display: grid; gap: 8px; }
+.nudge-picker h4 { margin: 8px 0 0; font-size: 15px; }
+.nudge-picker-nav { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.nudge-picker-slide {
+  position: relative; width: 100%; overflow: hidden; background: #000; cursor: pointer;
+  border: 1px solid var(--color-line, #d7ddd6);
+}
+.nudge-picker-slide .pp-el.nudge-hover { outline: 1px dashed rgba(33, 77, 54, 0.9); outline-offset: 2px; }
+.nudge-picker-slide .pp-el.nudge-picked { outline: 4px solid #e2742c; outline-offset: 3px; }
+.nudge-picker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nudge-picker-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--color-line, #d7ddd6); padding: 4px 0; }
+.nudge-picker-list .link-button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; color: inherit; font: inherit; }
+.nudge-picker-list li { flex-wrap: wrap; }
+.nudge-picker-list li > .link-button { flex: 1 1 12rem; }
+.nudge-action { display: inline-flex; align-items: center; gap: 6px; }
+.nudge-action input { width: 5.5em; font: inherit; padding: 2px 6px; }
+.nudge-action small { font-size: 12px; color: var(--color-muted, #697169); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

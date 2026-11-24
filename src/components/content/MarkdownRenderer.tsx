@@ -26,8 +26,8 @@ export function ReferenceList({ references = [] }: { references?: ReferenceEntry
 export function MarkdownRenderer({ content, className = '', ...options }: RenderOptions & { content: string; className?: string }) {
   const t = useT()
   const root = useRef<HTMLDivElement>(null)
-  const { assets, diagrams: legacyDiagrams, references } = options
-  const { html, diagrams } = useMemo(() => renderArticleContent(content, { assets, diagrams: legacyDiagrams, references, t }), [content, assets, legacyDiagrams, references, t])
+  const { assets, diagrams: legacyDiagrams, references, presentBase } = options
+  const { html, diagrams } = useMemo(() => renderArticleContent(content, { assets, diagrams: legacyDiagrams, references, t, presentBase }), [content, assets, legacyDiagrams, references, t, presentBase])
   useEffect(() => {
     if (root.current) return hydrateBrowserDiagrams(root.current, diagrams, t)
   }, [html, diagrams, t])

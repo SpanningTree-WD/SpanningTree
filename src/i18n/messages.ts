@@ -1,9 +1,11 @@
 import type { Language } from './locale'
 import { authoringMessages } from './authoringMessages'
+import { presenterMessages } from './presenterMessages'
 
 // Only interface copy belongs here. User-authored content is rendered verbatim.
 export const messages: Record<string, Record<Language, string>> = {
   ...authoringMessages,
+  ...presenterMessages,
   "수학 글 목록": {"ko": "수학 글 목록", "en": "Mathematics archive"},
   "모든 유형": {"ko": "모든 유형", "en": "All types"},
   "모든 연도": {"ko": "모든 연도", "en": "All years"},

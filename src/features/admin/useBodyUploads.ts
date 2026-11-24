@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ArticleAsset, AssetView } from '../../models/authoring'
+import { ASSET_MEDIA_TYPES, PPTX_TYPE, type ArticleAsset, type AssetView } from '../../models/authoring'
 import { cancelUpload, queueGitHubUpload, waitForUpload, watchUpload, UploadWaitError, type UploadScope } from '../../services/uploads/GitHubUploadService'
 import { closeUploadSession, keepUploadSession } from '../../services/uploads/authoringSession'
-import { MAX_IMAGE_BYTES, MAX_PDF_BYTES } from '../../services/uploads/uploadTypes'
+import { maxUploadBytes } from '../../services/uploads/uploadTypes'
+
+/** Some phones report no type for .pptx; trust the extension in that case. */
+function normalizeFile(file: File): File {
+  if (!file.type && /\.pptx$/i.test(file.name)) return new File([file], file.name, { type: PPTX_TYPE, lastModified: file.lastModified })
+  return file
+}
 import { adminErrorMessage } from './adminErrors'
 
 interface Pending extends AssetView { file: File; uploadId?: string; controller?: AbortController }
@@ -65,6 +71,7 @@ export function useBodyUploads(scope: UploadScope, sessionKey: string, onReady: 
             id: next.id, fileName: next.file.name, size: next.file.size,
             mediaType: next.mediaType, url: result.url, alt: next.alt ?? next.file.name,
             caption: next.caption ?? '', width: next.width ?? 100, align: next.align ?? 'center',
+            ...(next.presenter ? { presenter: next.presenter } : {}),
           }
           callbacks.current.onReady(asset)
           patch(next.id, { state: 'ready', url: result.url, controller: undefined, error: undefined })
@@ -79,9 +86,10 @@ export function useBodyUploads(scope: UploadScope, sessionKey: string, onReady: 
   }
   function enqueue(files: File[], replacement?: ArticleAsset) {
     const added: Pending[] = [], failures: string[] = []
-    for (const file of files) {
-      if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) { failures.push(file.name + ': JPEG · PNG · WebP · PDF'); continue }
-      if (!file.size || file.size > (file.type === 'application/pdf' ? MAX_PDF_BYTES : MAX_IMAGE_BYTES)) { failures.push(file.name + ': ' + (file.type === 'application/pdf' ? '20 MB' : '8 MB')); continue }
+    for (const original of files) {
+      const file = normalizeFile(original)
+      if (!(ASSET_MEDIA_TYPES as string[]).includes(file.type)) { failures.push(file.name + ': JPEG · PNG · WebP · PDF · PPTX'); continue }
+      if (!file.size || file.size > maxUploadBytes(file.type)) { failures.push(file.name + ': ' + (file.type === PPTX_TYPE ? '50 MB' : file.type === 'application/pdf' ? '20 MB' : '8 MB')); continue }
       added.push({ ...replacement, id: replacement?.id ?? crypto.randomUUID(), file, fileName: file.name, mediaType: file.type as ArticleAsset['mediaType'], size: file.size,
         state: 'queued', previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined })
       if (replacement) break

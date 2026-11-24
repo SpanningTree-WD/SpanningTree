@@ -110,6 +110,13 @@ Publication uses optional `pdf` (the earlier `pdfUrl` proposal is not used).
 Uploaded URLs are site-relative `/uploads/{sha256}.{extension}`. Files are public
 independently of the parent record's publication status.
 
+PowerPoint attachments are article assets with `mediaType`
+`application/vnd.openxmlformats-officedocument.presentationml.presentation` and a
+`/uploads/{sha256}.pptx` URL (up to 50 MB). They may carry an optional `presenter`
+object: `{ link?: { text, href }, nudgeTargets?: [{ slide, shapeId, name? }] }`.
+`href` must be a same-site path or an `https://` URL; the record validation rejects
+anything else. See [Slide presenter](PRESENTER.md).
+
 The private `uploadRequests/{uid}` processing model is separate from content.
 See [GitHub upload operations](GITHUB_UPLOADS.md).
 

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import {
-  MAX_IMAGE_BYTES,
-  MAX_PDF_BYTES,
+  PPTX_MEDIA_TYPE,
   UPLOAD_CHUNK_BYTES,
+  maxUploadBytes,
   validateUpload,
   type UploadRequest,
 } from '../../src/services/uploads/uploadTypes'
@@ -17,10 +17,10 @@ export function validateRequest(request: UploadRequest, uid: string) {
     typeof request.fileName !== 'string' ||
     request.fileName.length < 1 ||
     request.fileName.length > 120 ||
-    !['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(request.mediaType) ||
+    !['image/jpeg', 'image/png', 'image/webp', 'application/pdf', PPTX_MEDIA_TYPE].includes(request.mediaType) ||
     !Number.isInteger(request.size) ||
     request.size <= 0 ||
-    request.size > (request.mediaType === 'application/pdf' ? MAX_PDF_BYTES : MAX_IMAGE_BYTES) ||
+    request.size > maxUploadBytes(request.mediaType) ||
     !/^[a-f0-9]{64}$/.test(request.sha256) ||
     request.publicConsent !== true ||
     request.chunkCount !== Math.ceil(request.size / UPLOAD_CHUNK_BYTES)
@@ -55,7 +55,7 @@ export function assembleUpload(
   try {
     extension = validateUpload(bytes, request.mediaType)
   } catch {
-    throw new InvalidUpload('JPEG·PNG·WebP 이미지 또는 PDF만 올릴 수 있습니다.')
+    throw new InvalidUpload('JPEG·PNG·WebP 이미지, PDF 또는 PowerPoint(.pptx)만 올릴 수 있습니다.')
   }
   return {
     bytes,

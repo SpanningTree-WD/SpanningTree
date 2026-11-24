@@ -13,6 +13,10 @@
 .browser-diagram-output>[role=alert]{color:#8e382c}
 .body-file{display:flex;align-items:center;gap:1rem;border:1px solid var(--color-line);padding:1rem;margin-block:1rem;max-width:100%;min-width:0}
 .body-file>div{min-width:0;overflow-wrap:anywhere}.body-file small{display:block;color:var(--color-muted)}
+/* PowerPoint attachments: "Present" opens the slide presenter, the file name downloads */
+.body-slides>span{flex:none}.body-slides>div{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem}.body-slides small{flex-basis:100%}
+.body-slides .present-link{order:3;border:1px solid var(--color-green);padding:7px 14px;color:var(--color-green);text-decoration:none;white-space:nowrap}
+.body-slides .present-link:hover{background:var(--color-green);color:var(--color-paper)}
 .asset-placeholder{display:grid;place-items:center;min-height:100px;background:var(--color-background);border:1px dashed var(--color-line)}
 .asset-state{display:block;padding:.5rem;font-size:.85rem;color:var(--color-green);border:1px solid var(--color-line)}
 .asset-error{color:#8e382c;overflow-wrap:anywhere}.citations a{color:var(--color-green);text-decoration:underline;text-underline-offset:.15em}

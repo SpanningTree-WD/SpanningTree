@@ -453,6 +453,10 @@ describe('GitHub upload queue authorization', () => {
       { size: 8388609, mediaType: 'image/png' },
       { mediaType: 'text/html' },
       { chunkCount: 41 },
+      // PowerPoint decks: at most 50 MiB in at most 100 chunks
+      { mediaType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', size: 52428801, chunkCount: 101 },
+      { mediaType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', size: 52428800, chunkCount: 101 },
+      { mediaType: 'application/pdf', size: 31457280, chunkCount: 60 },
       { url: '/uploads/fake.pdf' },
       { state: 'complete' },
       { publicConsent: false },
@@ -461,6 +465,17 @@ describe('GitHub upload queue authorization', () => {
         setDoc(doc(db('editor'), 'uploadRequests/editor'), { ...input(), ...patch })
       )
     }
+  })
+  it('accepts PowerPoint decks up to 50 MiB', async () => {
+    await assertSucceeds(
+      setDoc(doc(db('editor'), 'uploadRequests/editor'), {
+        ...input(),
+        fileName: 'talk.pptx',
+        mediaType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        size: 52428800,
+        chunkCount: 100,
+      })
+    )
   })
   it('bounds chunk names, size and ownership, then freezes bytes and metadata when queued', async () => {
     const store = db('editor'),
