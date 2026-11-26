@@ -187,7 +187,8 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
           },
         })
         playerRef.current = player
-        const resume = loadPosition(resumeKey)
+        // a fresh page load starts at the first slide; Back/Forward resumes where the viewer left
+        const resume = startsFresh() ? undefined : loadPosition(resumeKey)
         await player.start(resume?.index, resume?.step)
         if (!cancelled) setPhase('ready')
       } catch (err) {
@@ -398,8 +399,9 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
       }
       return
     }
-    // jump as soon as no longer number is possible (one digit on a 5-slide deck)
-    if (n * 10 > total) inputRef.current?.blur()
+    // jump as soon as no longer number is possible (one digit on a 5-slide deck);
+    // 0 is complete at once, since no other slide number starts with it
+    if (n === 0 || n * 10 > total) inputRef.current?.blur()
   }
   const onNumberBlur = () => {
     commitNumber(typedRef.current)
@@ -526,6 +528,21 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
 // ---------- resume position (per tab, per history entry) ----------
 
 const POSITION_PREFIX = 'slide-presenter:'
+
+// Direct visits and the home button all share one history key, so a saved position from an
+// earlier visit in the same tab must not decide where a fresh page load starts.
+let firstLoadOfPage = true
+function startsFresh(): boolean {
+  const first = firstLoadOfPage
+  firstLoadOfPage = false
+  if (!first) return false // later mounts are in-app navigation: Back resumes
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    return nav?.type !== 'back_forward' // the browser's own Back/Forward may resume
+  } catch {
+    return true
+  }
+}
 
 function loadPosition(key: string | undefined): { index: number; step: number } | undefined {
   if (!key) return undefined
