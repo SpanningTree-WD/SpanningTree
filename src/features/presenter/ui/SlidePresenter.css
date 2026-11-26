@@ -20,7 +20,8 @@
   overscroll-behavior: none;
 }
 .slide-presenter * { box-sizing: border-box; }
-.sp-stage { position: absolute; touch-action: manipulation; }
+/* the presenter handles swipes itself, so the browser must not take horizontal drags as a pan */
+.sp-stage { position: absolute; touch-action: none; }
 .sp-box { position: absolute; overflow: hidden; border-radius: 3px; background: #000; container-type: size; }
 .slide-presenter[data-orient='landscape'] .sp-box { border-radius: 0; }
 .sp-slides { position: absolute; left: 0; top: 0; transform-origin: 0 0; }

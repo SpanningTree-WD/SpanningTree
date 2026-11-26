@@ -107,19 +107,19 @@ When several objects on a slide each point to a different page, start the
 slide with no link and let each object call `setLink`:
 
 ```ts
-// slideshowTest.ts
+// livePresentation.ts
 config: {
   slideLinks: { '6': { text: 'Mini Lecture Day', href: '/activities/…' } },
   nudgeTargets: [{ slide: 3, shapeId: '4', action: 4 }],
 }
 // pageActions.ts
-'slideshow-test': {
+'live-presentation': {
   4: (tap, c) => c.setLink({ text: '학부 수학 기초 강연' }), // placeholder: no page yet
 }
 ```
 
-`/slideshow-test` is configured this way end to end; see
-`src/features/presenter/slideshowTest.ts`.
+`/live-presentation` is configured this way end to end; see
+`src/features/presenter/livePresentation.ts`.
 
 ## Slides added in code
 
@@ -127,8 +127,7 @@ config: {
 shown, for example to put a how-to slide in front without editing the .pptx.
 Slides keep their own `number` (a slide numbered 0 shows as "0 / 9"), and
 objects on code-built slides can set `orient: 'portrait' | 'landscape'` to
-appear in one orientation only. `/slideshow-test` adds such a slide 0; see
-`src/features/presenter/slideshowIntro.ts`.
+appear in one orientation only.
 
 ## Good to know
 

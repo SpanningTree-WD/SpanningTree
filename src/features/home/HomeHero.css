@@ -57,7 +57,10 @@
   font-size: 16px;
   line-height: 1.65;
 }
-.homepage-hero .homepage-intro > .button-link { align-self: center; }
+.homepage-hero .homepage-hero-actions { display: inline-flex; flex-direction: column; align-items: stretch; gap: 12px; align-self: center; }
+.homepage-hero .homepage-hero-actions > .button-link { justify-content: center; padding-left: 26px; padding-right: 10px; }
+.button-link.button-link-filled { background: var(--color-green); color: #fff; }
+.button-link.button-link-filled:hover { background: var(--color-green); filter: brightness(1.12); }
 
 @media (max-width: 560px) {
   .homepage-hero { min-height: 0; }

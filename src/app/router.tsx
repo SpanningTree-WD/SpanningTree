@@ -18,8 +18,8 @@ import { PeopleAdminPage } from '../features/admin/PeopleAdminPage'
 export const router = createBrowserRouter([
   // Full-screen slide presenter for PPTX attachments; outside the public shell on purpose.
   { path: '/present/:collection/:slug/:assetId', lazy: async () => ({ Component: (await import('../features/presenter/PresentPage')).PresentPage }) },
-  // hidden test page for the presenter (not linked, noindex)
-  { path: '/slideshow-test', lazy: async () => ({ Component: (await import('../features/presenter/SlideshowTestPage')).SlideshowTestPage }) },
+  // the 2026 창의적 체험활동 종합보고회 slide show
+  { path: '/live-presentation', lazy: async () => ({ Component: (await import('../features/presenter/LivePresentationPage')).LivePresentationPage }) },
   { path:'/admin', element:<AdminLayout/>, children:[
   {index:true,element:<AdminDashboard/>},
   {path:'homepage',lazy:async () => ({ Component: (await import('../features/admin/HomepageEditorPage')).HomepageEditorPage })},
@@ -32,8 +32,6 @@ export const router = createBrowserRouter([
   { path: '/people', element: <PeoplePage /> }, { path: '/activities', element: <ActivitiesPage /> },
   { path: '/people/:id', element: <PersonDetailPage /> },
   { path: '/search', element: <SearchPage /> },
-  // hidden test page for presenter placeholder links (not linked, noindex)
-  { path: '/redirect-test', lazy: async () => ({ Component: (await import('../features/presenter/RedirectTestPage')).RedirectTestPage }) },
   { path: '/activities/:slug', lazy:async () => ({ Component: (await import('../features/activities/ActivityDetailPage')).ActivityDetailPage }) },
   { path: '/publications', element: <PublicationsPage /> }, { path: '/publications/:slug', lazy:async () => ({ Component: (await import('../features/publications/PublicationDetailPage')).PublicationDetailPage }) },
   { path: '/mathematics', element: <MathematicsPage /> }, { path: '/mathematics/:slug', lazy:async () => ({ Component: (await import('../features/mathematics/MathematicsDetailPage')).MathematicsDetailPage }) },

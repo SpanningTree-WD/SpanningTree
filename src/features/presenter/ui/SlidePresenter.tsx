@@ -341,6 +341,12 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button) return
     down.current = { x: e.clientX, y: e.clientY, target: e.target, id: e.pointerId }
+    // keep receiving this finger's events even if it moves off the slide mid-swipe
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* capture is optional */
+    }
   }
   const onPointerUp = (e: React.PointerEvent) => {
     const d = down.current

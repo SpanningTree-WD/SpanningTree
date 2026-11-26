@@ -87,11 +87,6 @@ are used when they are plain or obfuscated EOT/TTF. Add mappings in
 - Online video, sounds on animations/transitions, ink, macros and custom
   shows are not played.
 
-## Temporary test pages
-
-`/slideshow-test` and `/redirect-test` are hidden test pages to be removed
-later; see [TODO: remove the presenter test pages](TODO_REMOVE_TEST_PAGES.md).
-
 ## Checking a deck locally
 
 Put decks in `.presenter-samples/` (git-ignored), run `npm run dev`, then open:
