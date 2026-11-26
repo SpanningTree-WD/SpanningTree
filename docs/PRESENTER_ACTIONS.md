@@ -127,7 +127,8 @@ config: {
 shown, for example to put a how-to slide in front without editing the .pptx.
 Slides keep their own `number` (a slide numbered 0 shows as "0 / 9"), and
 objects on code-built slides can set `orient: 'portrait' | 'landscape'` to
-appear in one orientation only.
+appear in one orientation only. `/live-presentation` adds such a slide 0 (how to
+tap and use the link); see `src/features/presenter/introSlide.ts`.
 
 ## Good to know
 

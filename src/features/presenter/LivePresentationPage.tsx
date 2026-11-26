@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { usePageMetadata } from '../shared/usePageMetadata'
 import { safeHref, type PresenterConfig } from './config'
+import { withIntroSlide } from './introSlide'
 import { livePresentation } from './livePresentation'
 import { pageActions } from './pageActions'
 import { SlidePresenter } from './ui/SlidePresenter'
@@ -48,6 +49,8 @@ export function LivePresentationPage() {
       tapActions={pageActions['live-presentation']}
       // Back to this history entry resumes at the same slide and step
       resumeKey={`${entry.pathname}#${entry.key}`}
+      // slide 0: a how-to slide built in code, in front of the deck
+      prepareDeck={withIntroSlide}
     />
   )
 }

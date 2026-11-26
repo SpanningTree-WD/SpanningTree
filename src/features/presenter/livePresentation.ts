@@ -32,6 +32,8 @@ const EVERY_SLIDE: Record<number, PresenterLink> = { 4: HOME }
 
 /** Numbers 5 and up differ per slide (slide number → action number → link). */
 const slideActions: Record<number, Record<number, PresenterLink>> = {
+  // slide 0 is the how-to slide built in code (introSlide.ts): its example title and picture light up an example link
+  0: { 5: note('예시 링크') },
   2: { 5: ACTIVITIES, 6: note('멘토멘티'), 7: MINI_LECTURE_DAY },
   3: { 5: note('기초강연'), 6: note('lteann'), 7: note('ksa theorem'), 8: note('quantas') },
   4: { 5: note('멘토멘티'), 6: ALUMNI_LECTURE, 7: HOME },
@@ -58,7 +60,7 @@ export const liveActions: TapActions = Object.fromEntries(
 // ---------- tagged pictures ----------
 
 /** Tags objects of a slide with one action number. Shape ids only: names can repeat in a deck. */
-const tag = (slide: number, action: number, shapeIds: number[]): NudgeTarget[] =>
+const tag = (slide: number, action: number, shapeIds: (number | string)[]): NudgeTarget[] =>
   shapeIds.map((id) => ({ slide, shapeId: String(id), action }))
 
 /**
@@ -66,6 +68,8 @@ const tag = (slide: number, action: number, shapeIds: number[]): NudgeTarget[] =
  * The text and corner QR codes are tagged in the deck itself.
  */
 const taggedPictures: NudgeTarget[] = [
+  // slide 0 (how-to): the example title, picture and caption
+  ...tag(0, 5, ['intro-title', 'intro-image', 'intro-caption-bg', 'intro-caption']),
   // slide 3: each photo with its caption strip → the event it shows
   ...tag(3, 5, [18, 19, 20]), // 3월 학부 수학 강연 모집 포스터 → 기초강연
   ...tag(3, 6, [21, 22, 23, 24, 25, 26]), // 5월 LTE-ANN 포럼 (two photos) → lteann
@@ -87,6 +91,7 @@ export const livePresentation = {
   config: {
     // the link each slide starts with; null = none (grayed out)
     slideLinks: {
+      '0': null,
       '1': HOME,
       '2': null,
       '3': null,
