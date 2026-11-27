@@ -20,6 +20,7 @@ const SITE = 'https://spanningtree-math.web.app'
 const HOME: PresenterLink = { text: 'spanningtree-math.web.app', href: `${SITE}/` }
 const ACTIVITIES: PresenterLink = { text: 'spanningtree-math.web.app/activities', href: `${SITE}/activities` }
 const MINI_LECTURE_DAY: PresenterLink = { text: 'Mini Lecture Day', href: `${SITE}/activities/activities-22257934-e41c-4c71-acac-f1988635f843` }
+const LTE_ANN_FORUM: PresenterLink = { text: 'Spanning Tree X LTE-ANN 인공지능 포럼', href: `${SITE}/activities/activities-28e12c6f-4c45-4463-af3b-8a8b6f1ba66b` }
 const ALUMNI_LECTURE: PresenterLink = { text: '선배 초청 강연', href: `${SITE}/activities/activities-14ec4720-92c2-48eb-9c33-c7043ae2220d` }
 
 /** Pages that do not exist yet: the link shows the note and goes nowhere. */
@@ -35,7 +36,7 @@ const slideActions: Record<number, Record<number, PresenterLink>> = {
   // slide 0 is the how-to slide built in code (introSlide.ts): its example title and picture light up an example link
   0: { 5: note('예시 링크') },
   2: { 5: ACTIVITIES, 6: note('멘토멘티'), 7: MINI_LECTURE_DAY },
-  3: { 5: note('기초강연'), 6: note('lteann'), 7: note('ksa theorem'), 8: note('quantas') },
+  3: { 5: note('기초강연'), 6: LTE_ANN_FORUM, 7: note('ksa theorem'), 8: note('quantas') },
   4: { 5: note('멘토멘티'), 6: ALUMNI_LECTURE, 7: HOME },
   // slides 6 and 7 start on Mini Lecture Day; tapping their title or pictures brings it back and shakes it
   6: { 5: MINI_LECTURE_DAY },
