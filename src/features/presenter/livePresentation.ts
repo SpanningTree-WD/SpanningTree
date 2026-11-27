@@ -23,7 +23,7 @@ const MINI_LECTURE_DAY: PresenterLink = { text: 'Mini Lecture Day', href: `${SIT
 const LTE_ANN_FORUM: PresenterLink = { text: 'Spanning Tree X LTE-ANN 인공지능 포럼', href: `${SITE}/activities/activities-28e12c6f-4c45-4463-af3b-8a8b6f1ba66b` }
 const ALUMNI_LECTURE: PresenterLink = { text: '선배 초청 강연', href: `${SITE}/activities/activities-14ec4720-92c2-48eb-9c33-c7043ae2220d` }
 
-/** Pages that do not exist yet: the link shows the note and goes nowhere. */
+/** A link with no page behind it (only the slide 0 example): it shows the note and goes nowhere. */
 const note = (text: string): PresenterLink => ({ text })
 
 // ---------- what each number does, per slide ----------
@@ -35,17 +35,26 @@ const EVERY_SLIDE: Record<number, PresenterLink> = { 4: HOME }
 const slideActions: Record<number, Record<number, PresenterLink>> = {
   // slide 0 is the how-to slide built in code (introSlide.ts): its example title and picture light up an example link
   0: { 5: note('예시 링크') },
-  2: { 5: ACTIVITIES, 6: note('멘토멘티'), 7: MINI_LECTURE_DAY },
-  3: { 5: note('기초강연'), 6: LTE_ANN_FORUM, 7: note('ksa theorem'), 8: note('quantas') },
-  4: { 5: note('멘토멘티'), 6: ALUMNI_LECTURE, 7: HOME },
+  2: { 5: ACTIVITIES, 7: MINI_LECTURE_DAY },
+  3: { 6: LTE_ANN_FORUM },
+  4: { 6: ALUMNI_LECTURE, 7: HOME },
   // slides 6 and 7 start on Mini Lecture Day; tapping their title or pictures brings it back and shakes it
   6: { 5: MINI_LECTURE_DAY },
   7: { 5: MINI_LECTURE_DAY },
 }
 
 /**
- * Functions for action numbers 4–8 (see taggedTap.ts). A number with no entry on
- * the slide just shakes the link that is showing.
+ * Whether a tag does anything on its slide: 0 shakes the link, 4 is the home page
+ * everywhere, and the rest need an entry in `slideActions`. Objects the deck tags with
+ * a number that has no entry here (pages that do not exist yet) are left inert, so
+ * tapping them behaves like tapping the slide.
+ */
+export const isTagActive = (slide: number, action: number): boolean =>
+  action === 0 || EVERY_SLIDE[action] !== undefined || slideActions[slide]?.[action] !== undefined
+
+/**
+ * Functions for action numbers 4–8 (see taggedTap.ts). Tags whose number has no
+ * entry on their slide are inert (see `isTagActive`), so the tap just moves on.
  */
 export const liveActions: TapActions = Object.fromEntries(
   [4, 5, 6, 7, 8].map((n) => [
@@ -72,13 +81,8 @@ const taggedPictures: NudgeTarget[] = [
   // slide 0 (how-to): the example title, picture and caption
   ...tag(0, 5, ['intro-title', 'intro-image', 'intro-caption-bg', 'intro-caption']),
   // slide 3: each photo with its caption strip → the event it shows
-  ...tag(3, 5, [18, 19, 20]), // 3월 학부 수학 강연 모집 포스터 → 기초강연
-  ...tag(3, 6, [21, 22, 23, 24, 25, 26]), // 5월 LTE-ANN 포럼 (two photos) → lteann
-  ...tag(3, 7, [27, 28, 29]), // 7월 Theorem 연합 포럼 → ksa theorem
-  ...tag(3, 8, [30, 31, 32]), // 7월 Quantas 포럼 → quantas
-  // slide 4: the 멘토·멘티 발표 photos, and the alumni lecture's text (untagged in the deck)
-  ...tag(4, 5, [11, 13, 14, 16]), // 발표자료 예시 / 멘토·멘티 발표 (with captions) → 멘토멘티
-  ...tag(4, 5, [21, 25, 31]), // unlabeled classroom photos in the same stack
+  ...tag(3, 6, [21, 22, 23, 24, 25, 26]), // 5월 LTE-ANN 포럼 (two photos) → its activity page
+  // slide 4: the alumni lecture's text (untagged in the deck)
   ...tag(4, 6, [10, 18]), // 강한준(35기)의 초청 강연 → 선배 초청 강연
   // slide 6: the six Mini Lecture Day posters and the poster close-up with its caption
   ...tag(6, 5, [11, 12, 13, 14, 15, 16, 19, 20, 22]),

@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageMetadata } from '../shared/usePageMetadata'
 import { safeHref, type PresenterConfig } from './config'
 import { withIntroSlide } from './introSlide'
-import { livePresentation } from './livePresentation'
+import { isTagActive, livePresentation } from './livePresentation'
 import { pageActions } from './pageActions'
 import { SlidePresenter } from './ui/SlidePresenter'
 import './ui/SlidePresenter.css'
@@ -47,6 +47,7 @@ export function LivePresentationPage() {
       onBack={onBack}
       onOpenLink={onOpenLink}
       tapActions={pageActions['live-presentation']}
+      isTagActive={isTagActive}
       // Back to this history entry resumes at the same slide and step
       resumeKey={`${entry.pathname}#${entry.key}`}
       // slide 0: a how-to slide built in code, in front of the deck

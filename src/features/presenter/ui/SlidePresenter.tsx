@@ -26,6 +26,11 @@ export interface SlidePresenterProps {
   /** custom functions for tagged objects, by action number 4+ (see docs/PRESENTER_ACTIONS.md) */
   tapActions?: TapActions
   /**
+   * Whether a tag with this action number does anything on this slide. Tags that say no are
+   * ignored, so tapping the object just moves on. Defaults to every tag being active.
+   */
+  isTagActive?: (slide: number, action: number) => boolean
+  /**
    * Remembers the slide and animation step under this key (per browser tab), so
    * coming back to the page resumes where the viewer left. Pages pass the history
    * entry's key, which makes Back resume while a fresh visit starts at slide 1.
@@ -67,7 +72,7 @@ function viewport() {
  * Full-screen, mobile-first PowerPoint slide show.
  * Takes the .pptx and its presenter settings; owns every file the deck needs.
  */
-export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapActions, resumeKey, prepareDeck }: SlidePresenterProps) {
+export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapActions, isTagActive, resumeKey, prepareDeck }: SlidePresenterProps) {
   const t = useT()
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -97,8 +102,8 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
   const currentLinkRef = useRef(link)
   currentLinkRef.current = link
   // latest callbacks, read when a tagged object is tapped
-  const latest = useRef({ onOpenLink, onBack, tapActions })
-  latest.current = { onOpenLink, onBack, tapActions }
+  const latest = useRef({ onOpenLink, onBack, tapActions, isTagActive })
+  latest.current = { onOpenLink, onBack, tapActions, isTagActive }
   const endNudge = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   // ---------- nudge ----------
@@ -172,7 +177,10 @@ export function SlidePresenter({ source, config, title, onBack, onOpenLink, tapA
         player = new Player(stageRef.current, parsed, {
           media,
           reduceMotion: reduceMotion(),
-          taggedAction: (slide, id, name) => taggedAction(configRef.current, slide, id, name),
+          taggedAction: (slide, id, name) => {
+            const action = taggedAction(configRef.current, slide, id, name)
+            return action !== undefined && (latest.current.isTagActive?.(slide, action) ?? true) ? action : undefined
+          },
           // tagged objects run their action number: built-ins 0–3 or the page's functions 4+ (taggedTap.ts)
           onTagged: (hit) => resolveTapAction(hit.action, latest.current.tapActions)(hit, controlsRef.current),
           onOpenUrl: (url) => window.open(url, '_blank', 'noopener,noreferrer'),
